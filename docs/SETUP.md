@@ -35,9 +35,8 @@ Treba **jedan** projekt: produkcija. Za rad na računaru `npm start` ima svoju l
 
 1. Na supabase.com napravi projekt. Regija treba biti u EU, najbolje **Central EU
    (Frankfurt)**. Regija se ne može promijeniti kasnije; provjera: Project Settings → General.
-2. **Connect** (zeleno dugme gore) → kopiraj dva connection stringa i u njih upiši lozinku baze:
-   - **Transaction pooler** (port **6543**) → `DATABASE_URL` (za Cloudflare, korak 6)
-   - **Session pooler** (port **5432**) → `SUPABASE_DB_URL` (za migracije)
+2. **Connect** (zeleno dugme gore) → kopiraj **Session pooler** string (port **5432**) i u
+   njega upiši lozinku baze. Koristi se za migracije (`SUPABASE_DB_URL`) i za Hyperdrive (korak 6).
 3. Napravi tabele. U terminalu, u folderu projekta:
    ```
    npm run db:push
@@ -168,13 +167,18 @@ S postavljenim nalozima otvori http://localhost:4200, rezerviši termin i provje
    - Build variables and secrets: `SUPABASE_DB_URL` = Session pooler string **prod** projekta
      (kao Secret)
 3. Worker → Settings → **Variables and Secrets** (runtime):
-   - Secrets: `DATABASE_URL` (Transaction pooler, **prod**), `BREVO_API_KEY`,
-     `GOOGLE_SERVICE_ACCOUNT_KEY`
+   - Secrets: `BREVO_API_KEY`, `GOOGLE_SERVICE_ACCOUNT_KEY`
+   - Baza ide preko **Hyperdrivea**, jer Worker ne prihvata Supabaseov certifikat. Storage &
+     databases → Hyperdrive → Connect database → **Connect to public database** → Session pooler
+     string (port 5432, **prod**). **Caching mora biti isključen**, Maximum connections: 10. ID
+     konfiguracije (How to connect → tab wrangler.jsonc) upiši u `wrangler.jsonc` pod `hyperdrive`.
+     Kad promijeniš lozinku baze, promijeni je i u Hyperdriveu i u `SUPABASE_DB_URL`.
    - Variables: `MAIL_FROM`, `OWNER_EMAIL`,
      `GOOGLE_CALENDAR_ID` (pravi kalendar), `GOOGLE_SHEET_ID` (prava tabela)
    - **Nikad** ne postavljaj `EMAIL_PREVIEW` na produkciji.
 4. Push na `main` (ili merge pull requesta) → Cloudflare pokrene testove, build, migracije baze i
-   deploy. Provjera: `https://<adresa>/api/health` vraća `{"ok":true}`.
+   deploy. Provjera: `https://<adresa>/api/health` vraća `{"ok":true}` (ne provjerava bazu), a
+   `https://<adresa>/rezervacija` prikazuje slobodne termine.
 5. Kasnije: Worker → Settings → Domains & Routes → dodaj svoju domenu.
 
 ## Kako teče izmjena (CI/CD)

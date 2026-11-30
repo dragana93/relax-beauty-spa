@@ -40,7 +40,14 @@ function wrap(client: PgClient): Sql {
 }
 
 export interface DbEnv {
-  /** Supabase connection string (transaction pooler, port 6543). Secret. */
+  /**
+   * Cloudflare Hyperdrive in front of Supabase (production). Hyperdrive keeps the encrypted
+   * connection to Supabase itself; the Worker reaches it inside Cloudflare without TLS, because
+   * Workers reject Supabase's certificate (its own CA: "UnknownIssuer"). Locally it points at the
+   * local database.
+   */
+  HYPERDRIVE?: { connectionString: string };
+  /** A direct connection string, used when there is no Hyperdrive binding. */
   DATABASE_URL?: string;
   /** Tests inject a ready database here instead of DATABASE_URL. */
   DB?: Sql;
@@ -52,10 +59,12 @@ export interface DbEnv {
  */
 export async function useDb<R>(env: DbEnv, fn: (db: Sql) => Promise<R>): Promise<R> {
   if (env.DB) return fn(env.DB);
-  if (!env.DATABASE_URL) throw new Error('DATABASE_URL is not set');
-  const client = postgres(env.DATABASE_URL, {
-    // Encrypted connection to Supabase, so the password never travels in plain text.
-    ssl: /\.supabase\.(com|co)[:/]/.test(env.DATABASE_URL) ? 'require' : false,
+  const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
+  if (!url) throw new Error('No database: set the HYPERDRIVE binding or DATABASE_URL');
+  const client = postgres(url, {
+    // Direct connections to Supabase must be encrypted, so the password never travels in plain
+    // text. Hyperdrive encrypts its own connection to Supabase.
+    ssl: /\.supabase\.(com|co)[:/]/.test(url) ? 'require' : false,
     prepare: false, // required by Supabase's transaction pooler
     max: 1,
     fetch_types: false,

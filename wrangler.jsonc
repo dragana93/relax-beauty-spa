@@ -8,6 +8,16 @@
   // Keep the variables set in the Cloudflare dashboard (MAIL_FROM, OWNER_EMAIL, GOOGLE_*) when
   // a new version is deployed. Without this, every deploy would delete them.
   "keep_vars": true,
+  // The production database, through Hyperdrive. The id is not a secret; the password is stored
+  // in Cloudflare. Query caching must stay disabled there, or taken times could look free.
+  // Locally it is the local database; scripts/start-api.mjs overrides it when needed.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "562a0a0dcf8d40779e8ff231eaba5c4e",
+      "localConnectionString": "postgres://postgres:postgres@127.0.0.1:54329/postgres"
+    }
+  ],
   "assets": {
     "directory": "dist/relax-beauty-spa/browser",
     "html_handling": "drop-trailing-slash",
