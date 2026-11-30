@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { LANGS } from '../shared/lang';
 import { bookableDates } from '../shared/slots';
 import { SCHEDULE } from '../shared/schedule';
+import { STUDIO } from '../shared/studio';
 import { retryPendingEmails } from '../worker/email/booking-emails';
 import type { Bindings } from '../worker/http';
 import { app } from '../worker/index';
@@ -289,7 +290,8 @@ describe('confirmation emails (Brevo)', () => {
     expect(customer.fields['from']).toBe(MAIL_ENV.MAIL_FROM);
     expect(customer.fields['subject']).toBe(`Buchungsbestätigung ${reference}`);
     expect(customer.fields['messageKey']).toBe(`booking/${reference}/customer`);
-    expect(customer.fields['replyTo']).toBe('owner@example.com');
+    // Replies go to the public studio address, or to the owner while that is empty.
+    expect(customer.fields['replyTo']).toBe(STUDIO.email || 'owner@example.com');
     expect(customer.fields['html']).toContain('&lt;b&gt;Ana&lt;/b&gt;');
     expect(customer.fields['html']).not.toContain('<b>Ana');
     expect(customer.fields['html']).not.toContain('Bitte ruhig'); // The note is for the owner only.

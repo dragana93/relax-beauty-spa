@@ -11,7 +11,7 @@ export const STUDIO = {
   address: '',
   phone: '',
   /** Public contact address. Customers' replies to confirmation emails go here. */
-  email:'dijanasavanovicbeautystudio@gmail.com',
+  email: 'dijanasavanovicbeautystudio@gmail.com',
   /**
    * Optional: what the map pins, if it should differ from `address`. Once the studio has a
    * Google Business Profile, its name as shown on Google Maps also shows the rating and reviews,
